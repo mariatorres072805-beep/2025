@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Registro de Producción</title>
+<style>
+body {
+margin: 0;
+font-family: "Poppins", "Segoe UI", Verdana, sans-serif;
+background: #ffffff;
+color: #df004a; 
+}
+
+.contenedor {
+max-width: 700px; 
+margin: 40px auto;
+padding: 20px;
+}
+
+.titulo {
+text-align: center;
+font-size: 2rem;
+margin-bottom: 20px;
+color: #ff004c; 
+}
+
+.tarjeta {
+background: #fc5a82; 
+border-radius: 10px;
+box-shadow: 0 4px 14px rgba(0, 0, 0, 0.1);
+padding: 18px 25px;
+margin-top: 15px;
+width: 90%;
+margin-left: auto;
+margin-right: auto;
+box-sizing: border-box;
+}
+
+.tabla {
+width: 100%;
+border-collapse: collapse;
+margin-bottom: 12px;
+}
+
+.tabla td {
+padding: 8px 6px;
+border-bottom: 1px solid #f9cfe0;
+}
+
+.etiqueta {
+font-weight: 600;
+width: 45%;
+}
+
+.rend-bajo {
+color: #b22222;
+font-weight: 700;
+}
+
+.rend-normal {
+color: #996d00;
+font-weight: 700;
+}
+
+.rend-alto {
+color: #0b6d33;
+font-weight: 700;
+}
+
+.lista-dias {
+margin: 10px 0 0 0;
+padding-left: 18px;
+}
+</style>
+</head>
+<body>
+<main class="contenedor">
+
+<script>
+let operario = prompt("Ingrese el nombre del operario:").trim();
+if (!operario) operario = "Sin nombre registrado";
+
+let tipo = prompt(
+"Seleccione el código del producto:\nA - Componente A\nB - Componente B\nC - Componente C"
+);
+if (!tipo) tipo = "A";
+tipo = tipo.trim().toUpperCase();
+
+let costoUnitario = 0;
+let nombreProducto = "";
+function asignarComponente(cod) {
+switch (cod) {
+case "A":
+costoUnitario = 5200;
+nombreProducto = "Componente A";
+break;
+case "B":
+costoUnitario = 7100;
+nombreProducto = "Componente B";
+break;
+case "C":
+costoUnitario = 9900;
+nombreProducto = "Componente C";
+break;
+default:
+costoUnitario = 5200;
+nombreProducto = "Componente A (por defecto)";
+cod = "A";
+break;
+}
+return cod;
+}
+tipo = asignarComponente(tipo);
+
+let dias = [];
+let diaActual = 1;
+let seguir = true;
+
+while (seguir) {
+let entrada = prompt("Día " + diaActual + " - Ingrese la cantidad de piezas fabricadas:");
+let piezas = parseInt(entrada, 10);
+if (isNaN(piezas) || piezas < 0) {
+alert("Dato inválido. Por favor ingrese un número entero mayor o igual a 0.");
+continue;
+}
+dias.push(piezas);
+diaActual++;
+
+let continuar = prompt("¿Desea añadir otro día? (si/no)");
+if (!continuar) continuar = "no";
+continuar = continuar.trim().toLowerCase();
+seguir = continuar === "si" || continuar === "s" || continuar === "sí";
+
+if (seguir) {
+tipo = prompt(
+"¿Qué código de producto es el nuevo día a registrar?\nA - Componente A\nB - Componente B\nC - Componente C"
+);
+if (!tipo) tipo = "A";
+tipo = tipo.trim().toUpperCase();
+tipo = asignarComponente(tipo);
+}
+}
+
+let total = dias.reduce((a, b) => a + b, 0);
+let costoTotal = total * costoUnitario;
+
+let rendimiento = "";
+let clase = "";
+if (total < 50) {
+rendimiento = "Producción baja";
+clase = "rend-bajo";
+} else if (total <= 100) {
+rendimiento = "Producción media";
+clase = "rend-normal";
+} else {
+rendimiento = "Producción destacada";
+clase = "rend-alto";
+}
+
+let salida = `
+<div class="tarjeta">
+<table class="tabla">
+<tr><td colspan="2" style="text-align:center; font-size:1.4rem; font-weight:700;">Registro de Producción</td></tr>
+<tr><td class="etiqueta">Nombre del operario</td><td>${escapar(operario)}</td></tr>
+<tr><td class="etiqueta">Tipo de componente</td><td>${escapar(nombreProducto)} (código ${tipo})</td></tr>
+<tr><td class="etiqueta">Total de piezas elaboradas</td><td>${total}</td></tr>
+<tr><td class="etiqueta">Costo por unidad</td><td>$ ${formato(costoUnitario)}</td></tr>
+<tr><td class="etiqueta">Costo total</td><td>$ ${formato(costoTotal)}</td></tr>
+<tr><td class="etiqueta">Evaluación de rendimiento</td><td class="${clase}">${rendimiento}</td></tr>
+</table>
+<div>
+<strong>Detalle diario de producción:</strong>
+<ol class="lista-dias">
+`;
+
+for (let i = 0; i < dias.length; i++) {
+salida += `<li>Día ${i + 1}: ${dias[i]} piezas</li>`;
+}
+
+salida += `
+</ol>
+</div>
+</div>
+`;
+
+document.write(salida);
+
+function formato(n) {
+return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+}
+
+function escapar(str) {
+return String(str)
+.replace(/&/g, "&amp;")
+.replace(/</g, "&lt;")
+.replace(/>/g, "&gt;")
+.replace(/"/g, "&quot;")
+.replace(/'/g, "&#039;");
+}
+</script>
+</main>
+</body>
+</html>

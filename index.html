@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <title>Planes de Internet</title>
+  <style>
+    
+    body {
+      background-color: #eaf6ff; 
+      font-family: "Segoe UI", Roboto, Arial, sans-serif;
+      text-align: center;
+      padding: 40px;
+    }
+    .caja {
+      display: inline-block;
+      padding: 22px;
+      border-radius: 10px;
+      background: white;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+      min-width: 360px;
+    }
+    .titulo { font-size: 20px; margin-bottom: 10px; }
+    .campo { margin: 6px 0; }
+    .descuento { color: green; font-weight: bold; } 
+  </style>
+</head>
+<body>
+<script>
+
+var cliente = prompt("Ingrese el nombre del cliente:");
+if (!cliente) cliente = "Cliente";
+
+var plan = prompt(
+  "Seleccione tipo de plan (código numérico):\n" +
+  "1 → Básico (10 Mbps)\n2 → Estándar (50 Mbps)\n3 → Premium (100 Mbps)"
+);
+plan = parseInt(plan, 10);
+
+var meses = prompt("¿Cuántos meses desea contratar?");
+meses = parseInt(meses, 10);
+if (isNaN(meses) || meses < 1) meses = 1; 
+var valorMensual = 0;
+var planTexto = "";
+
+switch (plan) {
+  case 1:
+    valorMensual = 40000;
+    planTexto = "Básico (10 Mbps)";
+    break;
+  case 2:
+    valorMensual = 70000;
+    planTexto = "Estándar (50 Mbps)";
+    break;
+  case 3:
+    valorMensual = 100000;
+    planTexto = "Premium (100 Mbps)";
+    break;
+  default:
+    valorMensual = 0;
+    planTexto = "Plan no válido";
+}
+
+var totalSinDesc = valorMensual * meses;
+
+
+var descuentoPct = 0;
+var mensajeDescuento = "0% (no aplica)";
+
+if (meses >= 12) {
+  descuentoPct = 20;
+  mensajeDescuento = "20% por contratación de 12 meses o más";
+} else if (meses >= 6) {
+  descuentoPct = 10;
+  mensajeDescuento = "10% por contratación de 6 meses o más";
+}
+
+
+var descuentoValor = (totalSinDesc * descuentoPct) / 100;
+var totalPagar = totalSinDesc - descuentoValor;
+
+
+function formatea(n) {
+  return n.toLocaleString('es-CO', {minimumFractionDigits: 0, maximumFractionDigits: 0});
+}
+
+
+document.write(
+  '<div class="caja">' +
+    '<div class="titulo">Resumen del contrato</div>' +
+    '<div class="campo"><strong>Nombre:</strong> ' + escapeHtml(cliente) + '</div>' +
+    '<div class="campo"><strong>Tipo de plan:</strong> ' + planTexto + '</div>' +
+    '<div class="campo"><strong>Valor mensual:</strong> $' + formatea(valorMensual) + '</div>' +
+    '<div class="campo"><strong>Número de meses:</strong> ' + meses + '</div>' +
+    '<div class="campo"><strong>Descuento aplicado:</strong> ' +
+      (descuentoPct > 0 ? '<span class="descuento">' + descuentoPct + '% - ' + escapeHtml(mensajeDescuento) + '</span>' : '0% (no aplica)') +
+    '</div>' +
+    '<div class="campo"><strong>Total a pagar:</strong> $' + formatea(totalPagar) + '</div>' +
+  '</div>'
+);
+
+
+function escapeHtml(s) {
+  if (!s) return "";
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+</script>
+</body>
+</html>
